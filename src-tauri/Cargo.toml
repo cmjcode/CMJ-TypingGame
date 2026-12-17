@@ -1,0 +1,18 @@
+[package]
+name = "jungle-ketik"
+version = "1.0.0"
+description = "Offline cartoon typing adventure for kids ages 4 to 10"
+authors = ["Jungle Ketik"]
+edition = "2021"
+
+[lib]
+name = "jungle_ketik_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

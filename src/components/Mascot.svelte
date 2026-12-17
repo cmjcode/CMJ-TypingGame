@@ -39,7 +39,41 @@
       <!-- Shadow -->
       <ellipse cx="90" cy="166" rx="46" ry="9" fill="rgba(27,67,50,0.16)" />
 
-      {#if mascot === 'monkey'}
+      {#if mascot === 'keycap'}
+        <!-- Kibo Keycap (from logo.webp) -->
+        <!-- Sparkles -->
+        <path d="M24 44 L27 36 L30 44 L38 47 L30 50 L27 58 L24 50 L16 47 Z" fill="#F6D04D" />
+        <path d="M154 38 L156 32 L158 38 L164 40 L158 42 L156 48 L154 42 L148 40 Z" fill="#F6D04D" />
+        <!-- Headphone Band -->
+        <path
+          d="M36 92 C36 28 144 28 144 92"
+          fill="none"
+          stroke="#FF7A3D"
+          stroke-width="11"
+          stroke-linecap="round"
+        />
+        <path
+          d="M42 86 C44 36 136 36 138 86"
+          fill="none"
+          stroke="#3B82F6"
+          stroke-width="4.5"
+          stroke-linecap="round"
+        />
+        <!-- Left & Right Ear Cups -->
+        <rect x="23" y="70" width="22" height="44" rx="11" fill="#3B82F6" stroke="#2563EB" stroke-width="2.5" />
+        <rect x="19" y="76" width="14" height="32" rx="7" fill="#FF7A3D" />
+        <circle cx="26" cy="92" r="4.5" fill="#F6D04D" />
+        <rect x="135" y="70" width="22" height="44" rx="11" fill="#3B82F6" stroke="#2563EB" stroke-width="2.5" />
+        <rect x="147" y="76" width="14" height="32" rx="7" fill="#FF7A3D" />
+        <circle cx="154" cy="92" r="4.5" fill="#F6D04D" />
+        <!-- 3D Keycap Base (bevel) -->
+        <rect x="38" y="46" width="104" height="106" rx="28" fill="#E4D2B5" stroke="#CBB492" stroke-width="3" />
+        <!-- 3D Keycap Top Face -->
+        <rect x="44" y="44" width="92" height="84" rx="23" fill="#FFF7E8" stroke="#EFE1C8" stroke-width="2.5" />
+        <!-- Cute Little Keycap Feet/Hands -->
+        <ellipse cx="62" cy="153" rx="12" ry="7" fill="#D4BE9B" />
+        <ellipse cx="118" cy="153" rx="12" ry="7" fill="#D4BE9B" />
+      {:else if mascot === 'monkey'}
         <!-- Momo Monkey -->
         <path d="M132 138 Q166 132 162 102 Q158 88 146 95" fill="none" stroke="#9C5727" stroke-width="10" stroke-linecap="round" />
         <ellipse cx="90" cy="134" rx="34" ry="30" fill="#A65E2E" />

@@ -205,11 +205,11 @@
     flex-direction: column;
     align-items: center;
     gap: 8px;
-    background: rgba(255, 255, 255, 0.9);
-    border-radius: 26px;
-    padding: 12px 18px 8px;
-    box-shadow: var(--shadow-soft);
-    border: 3px solid rgba(255, 255, 255, 0.95);
+    background: linear-gradient(180deg, #c9ecfc 0%, #a4ddf7 100%);
+    border-radius: 28px;
+    padding: 14px 20px 10px;
+    box-shadow: 0 7px 0 #75b9da, var(--shadow-soft);
+    border: 3px solid #eef9ff;
   }
 
   .finger-banner {
@@ -263,7 +263,7 @@
     color: #273043;
     background: color-mix(in srgb, var(--finger-color) 42%, #ffffff);
     border: 2.5px solid color-mix(in srgb, var(--finger-color) 80%, #273043);
-    box-shadow: 0 4px 0 rgba(39, 48, 67, 0.16);
+    box-shadow: 0 5px 0 rgba(30, 53, 77, 0.18), inset 0 2px 0 rgba(255, 255, 255, 0.65);
     transition: transform 0.12s ease, background 0.12s ease;
   }
 
@@ -272,6 +272,14 @@
     height: 42px;
     font-size: 15px;
     letter-spacing: 0.14em;
+    background: linear-gradient(
+      90deg,
+      rgba(242, 102, 102, 0.35) 0%,
+      rgba(246, 208, 77, 0.42) 26%,
+      rgba(126, 208, 104, 0.38) 52%,
+      rgba(110, 184, 240, 0.38) 76%,
+      rgba(154, 122, 230, 0.38) 100%
+    );
   }
 
   .key-cap.target {

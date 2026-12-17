@@ -6,7 +6,7 @@ const LOCAL_KEY = 'jungle-ketik-progress-v1';
 
 export function defaultProgress(): PlayerProgress {
   return {
-    selected_mascot: 'monkey',
+    selected_mascot: 'keycap',
     equipped_hat: null,
     unlocked_hats: [],
     language: 'en',

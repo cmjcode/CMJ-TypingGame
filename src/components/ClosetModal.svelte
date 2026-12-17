@@ -86,7 +86,7 @@
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(27, 67, 50, 0.5);
+    background: rgba(22, 59, 92, 0.48);
     backdrop-filter: blur(5px);
     display: grid;
     place-items: center;
@@ -96,12 +96,12 @@
 
   .closet-card {
     width: 100%;
-    max-width: 680px;
+    max-width: 740px;
     max-height: 92vh;
     overflow-y: auto;
     background: #ffffff;
     border-radius: 32px;
-    border: 4px solid #72efdd;
+    border: 4px solid #6eb8f0;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24);
     padding: 20px 24px 22px;
     display: flex;
@@ -120,7 +120,7 @@
     margin: 0;
     font-size: 24px;
     font-weight: 900;
-    color: #1b4332;
+    color: #163b5c;
   }
 
   .stars-badge {
@@ -135,7 +135,7 @@
   .preview-stage {
     display: flex;
     justify-content: center;
-    background: linear-gradient(135deg, #e7f5ff 0%, #d8f3dc 100%);
+    background: linear-gradient(135deg, #d8f1fc 0%, #fff7e8 100%);
     border-radius: 24px;
     padding: 8px;
   }
@@ -151,7 +151,7 @@
 
   .mascot-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 10px;
   }
 

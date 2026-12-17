@@ -37,11 +37,19 @@
     />
   </svg>
 
-  <!-- Rolling Cartoon Jungle Hills -->
+  <!-- Twinkling Sparkles (from logo.webp) -->
+  <svg class="sparkle sparkle-1" viewBox="0 0 40 40">
+    <path d="M20 4 L23 17 L36 20 L23 23 L20 36 L17 23 L4 20 L17 17 Z" fill="#F6D04D" opacity="0.85" />
+  </svg>
+  <svg class="sparkle sparkle-2" viewBox="0 0 40 40">
+    <path d="M20 6 L22.5 17.5 L34 20 L22.5 22.5 L20 34 L17.5 22.5 L6 20 L17.5 17.5 Z" fill="#FFFFFF" opacity="0.85" />
+  </svg>
+
+  <!-- Rolling Pastel Sky & Mint Hills -->
   <svg class="hills" viewBox="0 0 1440 240" preserveAspectRatio="none">
-    <path d="M0 150 Q260 60 560 140 T1120 120 T1440 145 L1440 240 L0 240 Z" fill="#80ED99" opacity="0.85" />
-    <path d="M0 175 Q340 105 720 175 T1440 160 L1440 240 L0 240 Z" fill="#57CC99" />
-    <path d="M0 205 Q420 160 900 205 T1440 190 L1440 240 L0 240 Z" fill="#38A3A5" opacity="0.32" />
+    <path d="M0 150 Q260 60 560 140 T1120 120 T1440 145 L1440 240 L0 240 Z" fill="#9AE6B4" opacity="0.8" />
+    <path d="M0 175 Q340 105 720 175 T1440 160 L1440 240 L0 240 Z" fill="#68D391" opacity="0.88" />
+    <path d="M0 205 Q420 160 900 205 T1440 190 L1440 240 L0 240 Z" fill="#6EB8F0" opacity="0.35" />
   </svg>
 
   <!-- Left & Right Swaying Palm Fronds -->
@@ -127,5 +135,25 @@
   .palm-right {
     right: -18px;
     animation-delay: -2.8s;
+  }
+
+  .sparkle {
+    position: absolute;
+    animation: floatSlow 4.5s ease-in-out infinite;
+  }
+
+  .sparkle-1 {
+    top: 130px;
+    left: 24%;
+    width: 28px;
+    height: 28px;
+  }
+
+  .sparkle-2 {
+    top: 64px;
+    right: 36%;
+    width: 22px;
+    height: 22px;
+    animation-delay: -2.1s;
   }
 </style>

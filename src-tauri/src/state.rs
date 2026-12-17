@@ -35,7 +35,7 @@ pub struct PlayerProgress {
 impl Default for PlayerProgress {
     fn default() -> Self {
         Self {
-            selected_mascot: "monkey".to_string(),
+            selected_mascot: "keycap".to_string(),
             equipped_hat: None,
             unlocked_hats: Vec::new(),
             language: "en".to_string(),
@@ -102,7 +102,7 @@ impl PlayerProgress {
     ) {
         if matches!(
             selected_mascot.as_str(),
-            "monkey" | "panda" | "frog" | "elephant"
+            "keycap" | "monkey" | "panda" | "frog" | "elephant"
         ) {
             self.selected_mascot = selected_mascot;
         }
@@ -162,7 +162,7 @@ mod tests {
     #[test]
     fn default_progress_starts_clean() {
         let p = PlayerProgress::default();
-        assert_eq!(p.selected_mascot, "monkey");
+        assert_eq!(p.selected_mascot, "keycap");
         assert_eq!(p.equipped_hat, None);
         assert!(p.unlocked_hats.is_empty());
         assert_eq!(p.language, "en");

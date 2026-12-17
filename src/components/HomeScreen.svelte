@@ -41,7 +41,7 @@
 <div class="home-layout">
   <header class="top-bar">
     <div class="brand">
-      <span class="brand-badge">🌴</span>
+      <img class="brand-icon" src="/app-icon.png" alt="Jungle Ketik" />
       <div>
         <h1>{t.appTitle}</h1>
         <p>{t.appSubtitle}</p>
@@ -173,30 +173,27 @@
     gap: 12px;
   }
 
-  .brand-badge {
-    width: 52px;
-    height: 52px;
-    border-radius: 18px;
-    display: grid;
-    place-items: center;
-    font-size: 30px;
-    background: linear-gradient(180deg, #ffe066 0%, #ff9f1c 100%);
-    box-shadow: 0 5px 0 #d67a00;
+  .brand-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 12px rgba(22, 59, 92, 0.22));
   }
 
   .brand h1 {
     margin: 0;
     font-size: 28px;
     line-height: 1.05;
-    color: #1b4332;
-    text-shadow: 0 2px 0 rgba(255, 255, 255, 0.8);
+    color: #163b5c;
+    text-shadow: 0 2px 0 rgba(255, 255, 255, 0.85);
   }
 
   .brand p {
     margin: 2px 0 0;
     font-size: 13px;
     font-weight: 700;
-    color: #2d6a4f;
+    color: #2b5f8a;
   }
 
   .toolbar {
@@ -244,7 +241,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    box-shadow: var(--shadow-soft);
+    box-shadow: 0 6px 0 #c6e3f5, var(--shadow-soft);
     border: 3px solid #ffffff;
     cursor: pointer;
     transition: transform 0.16s ease;

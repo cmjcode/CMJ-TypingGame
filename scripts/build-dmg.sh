@@ -2,19 +2,23 @@
 set -euo pipefail
 
 # ==============================================================================
-# Jungle Ketik — macOS Signed & Notarized DMG Build Script
+# Jungle Ketik — macOS Signed, Notarized & GitHub-Released DMG Build Script
 # ==============================================================================
 # Usage:
 #   ./scripts/build-dmg.sh [options]
 #
 # Options:
-#   --arch <arm64|x64|universal>  Target macOS architecture (default: native)
-#   --out <dir>                   Output directory for final DMG (default: ./release)
-#   --skip-checks                 Skip TypeScript/Svelte typecheck before build
-#   --no-notarize                 Build & sign DMG, skip Apple notarization
-#   --no-sign                     Build unsigned DMG (implies --no-notarize)
-#   --open                        Reveal output DMG in Finder when done
-#   -h, --help                    Show this help message
+#   --bump <patch|minor|major|none> Version bump level (default: patch)
+#   --no-bump                       Alias for --bump none
+#   --arch <arm64|x64|universal>    Target macOS architecture (default: native)
+#   --out <dir>                     Output directory for final DMG (default: ./release)
+#   --skip-checks                   Skip TypeScript/Svelte typecheck before build
+#   --no-notarize                   Build & sign DMG, skip Apple notarization
+#   --no-sign                       Build unsigned DMG (implies --no-notarize)
+#   --no-publish                    Skip git commit/tag/push and GitHub Release upload
+#   --draft                         Create GitHub Release as a draft
+#   --open                          Reveal output DMG in Finder when done
+#   -h, --help                      Show this help message
 #
 # Configuration (.env in project root — never commit .env):
 #   APPLE_SIGNING_IDENTITY="Developer ID Application: ... (TEAMID)"
@@ -43,18 +47,29 @@ if [[ "${NATIVE_ARCH}" == "arm64" ]]; then
 else
   ARCH="x64"
 fi
+BUMP_TYPE="patch"
 OUT_DIR="${ROOT_DIR}/release"
 SKIP_CHECKS=false
 DO_SIGN=true
 DO_NOTARIZE=true
+DO_PUBLISH=true
+IS_DRAFT=false
 OPEN_FINDER=false
 
 print_help() {
-  sed -n '3,34p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  sed -n '3,38p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --bump)
+      BUMP_TYPE="${2:-}"
+      shift 2
+      ;;
+    --no-bump)
+      BUMP_TYPE="none"
+      shift
+      ;;
     --arch)
       ARCH="${2:-}"
       shift 2
@@ -76,6 +91,14 @@ while [[ $# -gt 0 ]]; do
       DO_NOTARIZE=false
       shift
       ;;
+    --no-publish)
+      DO_PUBLISH=false
+      shift
+      ;;
+    --draft)
+      IS_DRAFT=true
+      shift
+      ;;
     --open)
       OPEN_FINDER=true
       shift
@@ -91,6 +114,15 @@ while [[ $# -gt 0 ]]; do
       ;;
   esac
 done
+
+# Validate bump type
+case "${BUMP_TYPE}" in
+  patch|minor|major|none) ;;
+  *)
+    echo "Error: Unsupported --bump '${BUMP_TYPE}'. Use: patch, minor, major, or none." >&2
+    exit 1
+    ;;
+esac
 
 # Ensure macOS
 if [[ "$(uname -s)" != "Darwin" ]]; then
@@ -147,7 +179,7 @@ else
   exit 1
 fi
 
-# Preflight: validate signing & notarization config (fail-closed before slow build)
+# Preflight: validate signing, notarization, and GitHub publish config (fail-closed)
 NOTARY_ARGS=()
 NOTARY_AUTH_MODE="disabled"
 
@@ -201,6 +233,30 @@ if [[ "${DO_NOTARIZE}" == true ]]; then
   fi
 fi
 
+if [[ "${DO_PUBLISH}" == true ]]; then
+  for cmd in git gh; do
+    if ! command -v "${cmd}" >/dev/null 2>&1; then
+      echo "Error: Required command '${cmd}' not found for GitHub Release publishing." >&2
+      exit 1
+    fi
+  done
+
+  if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    echo "Error: Not inside a git repository. Use --no-publish to skip GitHub Release." >&2
+    exit 1
+  fi
+
+  if ! git remote get-url origin >/dev/null 2>&1; then
+    echo "Error: Git remote 'origin' is not configured. Use --no-publish to skip GitHub Release." >&2
+    exit 1
+  fi
+
+  if ! gh auth status >/dev/null 2>&1; then
+    echo "Error: GitHub CLI is not authenticated. Run 'gh auth login' or pass --no-publish." >&2
+    exit 1
+  fi
+fi
+
 # Verify Rust targets are installed
 if command -v rustup >/dev/null 2>&1; then
   INSTALLED_TARGETS="$(rustup target list --installed)"
@@ -212,19 +268,99 @@ if command -v rustup >/dev/null 2>&1; then
   done
 fi
 
-# Read productName and version from src-tauri/tauri.conf.json
+# Read productName and current version
 PRODUCT_NAME="$(node -e 'const c = require("./src-tauri/tauri.conf.json"); console.log(c.productName);')"
-APP_VERSION="$(node -e 'const c = require("./src-tauri/tauri.conf.json"); console.log(c.version);')"
+PREV_VERSION="$(node -e 'const c = require("./src-tauri/tauri.conf.json"); console.log(c.version);')"
 SAFE_NAME="$(echo "${PRODUCT_NAME}" | tr ' ' '-')"
 
+# Compute next version
+if [[ "${BUMP_TYPE}" == "none" ]]; then
+  APP_VERSION="${PREV_VERSION}"
+else
+  APP_VERSION="$(node -e '
+    const [major, minor, patch] = process.argv[1].split(".").map(Number);
+    if ([major, minor, patch].some(Number.isNaN)) {
+      console.error("Invalid semver:", process.argv[1]);
+      process.exit(1);
+    }
+    const bump = process.argv[2];
+    if (bump === "major") console.log(`${major + 1}.0.0`);
+    else if (bump === "minor") console.log(`${major}.${minor + 1}.0`);
+    else console.log(`${major}.${minor}.${patch + 1}`);
+  ' "${PREV_VERSION}" "${BUMP_TYPE}")"
+fi
+
+TAG_NAME="v${APP_VERSION}"
+
+# Ensure tag doesn't already exist when bumping & publishing
+if [[ "${DO_PUBLISH}" == true && "${BUMP_TYPE}" != "none" ]]; then
+  if git rev-parse "${TAG_NAME}" >/dev/null 2>&1; then
+    echo "Error: Git tag '${TAG_NAME}' already exists locally." >&2
+    exit 1
+  fi
+  if git ls-remote --tags origin "refs/tags/${TAG_NAME}" | grep -q "${TAG_NAME}"; then
+    echo "Error: Git tag '${TAG_NAME}' already exists on origin." >&2
+    exit 1
+  fi
+fi
+
+# Helper to sync version across package.json, src-tauri/tauri.conf.json, and src-tauri/Cargo.toml
+set_project_version() {
+  local ver="$1"
+  node -e '
+    const fs = require("fs");
+    const ver = process.argv[1];
+
+    for (const file of ["package.json", "src-tauri/tauri.conf.json"]) {
+      const content = fs.readFileSync(file, "utf8");
+      const updated = content.replace(/"version":\s*"[^"]+"/, `"version": "${ver}"`);
+      fs.writeFileSync(file, updated, "utf8");
+    }
+
+    const cargoFile = "src-tauri/Cargo.toml";
+    const cargo = fs.readFileSync(cargoFile, "utf8");
+    const updatedCargo = cargo.replace(
+      /(\[package\][\s\S]*?^version\s*=\s*")[^"]+(")/m,
+      `$1${ver}$2`
+    );
+    fs.writeFileSync(cargoFile, updatedCargo, "utf8");
+  ' "${ver}"
+}
+
+VERSION_BUMPED=false
+VERSION_COMMITTED=false
+STAGING_DIR=""
+
+cleanup() {
+  local exit_code=$?
+  if [[ -n "${STAGING_DIR}" && -d "${STAGING_DIR}" ]]; then
+    rm -rf "${STAGING_DIR}"
+  fi
+  # Roll back version bump if build/signing/notarization failed before commit
+  if [[ ${exit_code} -ne 0 && "${VERSION_BUMPED}" == true && "${VERSION_COMMITTED}" == false ]]; then
+    echo "==> Build failed; rolling back version bump (${APP_VERSION} -> ${PREV_VERSION})..." >&2
+    set_project_version "${PREV_VERSION}"
+  fi
+}
+trap cleanup EXIT
+
 echo "============================================================"
-echo " Building DMG : ${PRODUCT_NAME} v${APP_VERSION}"
-echo " Target       : ${RUST_TARGET} (${ARCH_LABEL})"
-echo " Tauri CLI    : ${TAURI_CMD[*]} ($("${TAURI_CMD[@]}" --version))"
-echo " Code Signing : $(if [[ "${DO_SIGN}" == true ]]; then echo "${APPLE_SIGNING_IDENTITY}"; else echo "disabled"; fi)"
-echo " Notarization : ${NOTARY_AUTH_MODE}"
-echo " Output Dir   : ${OUT_DIR}"
+echo " Building DMG   : ${PRODUCT_NAME}"
+echo " Version        : ${PREV_VERSION} -> ${APP_VERSION} (bump: ${BUMP_TYPE})"
+echo " Target         : ${RUST_TARGET} (${ARCH_LABEL})"
+echo " Tauri CLI      : ${TAURI_CMD[*]} ($("${TAURI_CMD[@]}" --version))"
+echo " Code Signing   : $(if [[ "${DO_SIGN}" == true ]]; then echo "${APPLE_SIGNING_IDENTITY}"; else echo "disabled"; fi)"
+echo " Notarization   : ${NOTARY_AUTH_MODE}"
+echo " GitHub Release : $(if [[ "${DO_PUBLISH}" == true ]]; then echo "enabled (${TAG_NAME}$(if [[ "${IS_DRAFT}" == true ]]; then echo ", draft"; fi))"; else echo "disabled"; fi)"
+echo " Output Dir     : ${OUT_DIR}"
 echo "============================================================"
+
+# Apply version bump across all manifests
+if [[ "${BUMP_TYPE}" != "none" ]]; then
+  echo "==> Bumping version to ${APP_VERSION} (package.json, tauri.conf.json, Cargo.toml)..."
+  set_project_version "${APP_VERSION}"
+  VERSION_BUMPED=true
+fi
 
 # Install npm dependencies if missing
 if [[ ! -d "${ROOT_DIR}/node_modules" ]]; then
@@ -279,10 +415,6 @@ FINAL_DMG="${OUT_DIR}/${SAFE_NAME}_${APP_VERSION}_${ARCH_LABEL}.dmg"
 
 echo "==> Packaging DMG with hdiutil..."
 STAGING_DIR="$(mktemp -d)"
-cleanup() {
-  rm -rf "${STAGING_DIR}"
-}
-trap cleanup EXIT
 
 cp -R "${APP_PATH}" "${STAGING_DIR}/"
 ln -s /Applications "${STAGING_DIR}/Applications"
@@ -345,20 +477,69 @@ if [[ "${DO_NOTARIZE}" == true ]]; then
   spctl -a -t open --context context:primary-signature -v "${FINAL_DMG}"
 fi
 
-# 6. Checksum & summary
+# 6. Checksum
 DMG_SIZE="$(du -sh "${FINAL_DMG}" | awk '{print $1}')"
 DMG_SHA256="$(shasum -a 256 "${FINAL_DMG}" | awk '{print $1}')"
 echo "${DMG_SHA256}  $(basename "${FINAL_DMG}")" > "${FINAL_DMG}.sha256"
 
+# 7. Commit version bump, tag, push, and publish GitHub Release
+RELEASE_URL=""
+if [[ "${DO_PUBLISH}" == true ]]; then
+  if [[ "${VERSION_BUMPED}" == true ]]; then
+    echo "==> Committing version bump (${TAG_NAME})..."
+    git add package.json src-tauri/tauri.conf.json src-tauri/Cargo.toml
+    if git diff --name-only -- src-tauri/Cargo.lock | grep -q "src-tauri/Cargo.lock"; then
+      git add src-tauri/Cargo.lock
+    fi
+    git commit -m "chore(release): ${TAG_NAME}"
+    VERSION_COMMITTED=true
+  fi
+
+  if ! git rev-parse "${TAG_NAME}" >/dev/null 2>&1; then
+    echo "==> Creating git tag ${TAG_NAME}..."
+    git tag -a "${TAG_NAME}" -m "${PRODUCT_NAME} ${TAG_NAME}"
+  fi
+
+  echo "==> Pushing commit and tag ${TAG_NAME} to origin..."
+  git push origin HEAD
+  git push origin "${TAG_NAME}"
+
+  if gh release view "${TAG_NAME}" >/dev/null 2>&1; then
+    echo "==> Uploading DMG assets to existing GitHub Release ${TAG_NAME}..."
+    gh release upload "${TAG_NAME}" "${FINAL_DMG}" "${FINAL_DMG}.sha256" --clobber
+  else
+    echo "==> Creating GitHub Release ${TAG_NAME} and uploading DMG..."
+    GH_RELEASE_ARGS=(
+      release create "${TAG_NAME}"
+      "${FINAL_DMG}" "${FINAL_DMG}.sha256"
+      --title "${PRODUCT_NAME} ${TAG_NAME}"
+      --generate-notes
+    )
+    if [[ "${IS_DRAFT}" == true ]]; then
+      GH_RELEASE_ARGS+=(--draft)
+    fi
+    gh "${GH_RELEASE_ARGS[@]}"
+  fi
+
+  RELEASE_URL="$(gh release view "${TAG_NAME}" --json url -q .url 2>/dev/null || true)"
+else
+  # If user skipped publish, keep the bumped version on disk
+  VERSION_COMMITTED=true
+fi
+
 echo ""
 echo "============================================================"
 echo " DMG Build Complete!"
+echo " Version    : ${APP_VERSION} (${TAG_NAME})"
 echo " File       : ${FINAL_DMG}"
 echo " Size       : ${DMG_SIZE}"
 echo " SHA256     : ${DMG_SHA256}"
 echo " Checksum   : ${FINAL_DMG}.sha256"
 echo " Signed     : ${DO_SIGN}"
 echo " Notarized  : ${DO_NOTARIZE}"
+if [[ -n "${RELEASE_URL}" ]]; then
+echo " Release    : ${RELEASE_URL}"
+fi
 echo "============================================================"
 
 if [[ "${OPEN_FINDER}" == true ]]; then

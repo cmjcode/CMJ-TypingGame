@@ -1,6 +1,6 @@
 export type Language = 'en' | 'id';
 
-export type MascotId = 'monkey' | 'panda' | 'frog' | 'elephant';
+export type MascotId = 'keycap' | 'monkey' | 'panda' | 'frog' | 'elephant';
 
 export type HatId = 'crown' | 'explorer' | 'party' | 'bowtie' | 'glasses' | 'cape';
 

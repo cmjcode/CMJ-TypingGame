@@ -207,13 +207,15 @@
     <div class="track-rail">
       <div class="track-fill" style={`width: ${Math.round(progressRatio * 100)}%`}></div>
       <div class="walker" style={`left: calc(${Math.round(progressRatio * 100)}% - 18px)`}>
-        {progress.selected_mascot === 'monkey'
-          ? '🐵'
-          : progress.selected_mascot === 'panda'
-            ? '🐼'
-            : progress.selected_mascot === 'frog'
-              ? '🐸'
-              : '🐘'}
+        {progress.selected_mascot === 'keycap'
+          ? '⌨️'
+          : progress.selected_mascot === 'monkey'
+            ? '🐵'
+            : progress.selected_mascot === 'panda'
+              ? '🐼'
+              : progress.selected_mascot === 'frog'
+                ? '🐸'
+                : '🐘'}
       </div>
     </div>
     <span class="chest" title="Treasure">🏆</span>

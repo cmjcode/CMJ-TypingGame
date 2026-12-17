@@ -2,6 +2,12 @@ import type { HatDef, Language, MascotDef, TrackId } from './types';
 
 export const MASCOTS: MascotDef[] = [
   {
+    id: 'keycap',
+    name: { en: 'Kibo Keycap', id: 'Kibo Tombol' },
+    tagline: { en: 'Musical keycap who loves trophies!', id: 'Tombol musik yang suka piala!' },
+    accent: '#6EB8F0',
+  },
+  {
     id: 'monkey',
     name: { en: 'Momo Monkey', id: 'Momo Monyet' },
     tagline: { en: 'Loves bananas & speedy fingers!', id: 'Suka pisang & jari lincah!' },

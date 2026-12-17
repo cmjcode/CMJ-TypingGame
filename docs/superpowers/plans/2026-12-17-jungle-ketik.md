@@ -6,7 +6,7 @@
 
 **Tech Stack:** Rust (`rustc 1.96`), Tauri v2 (`tauri-cli 2.12`), Svelte 5, TypeScript, Vite, Vitest.
 
-**Spec:** [2026-12-16-jungle-ketik-design.md](file:///Users/jayuda/Documents/PROJECT/GAME-KETIK/docs/superpowers/specs/2026-12-16-jungle-ketik-design.md)
+**Spec:** [2026-12-16-CMJ-TypingGame-design.md](file:///Users/jayuda/Documents/PROJECT/GAME-KETIK/docs/superpowers/specs/2026-12-16-CMJ-TypingGame-design.md)
 
 ## Global Constraints
 - 100% offline: zero external CDN links, zero external fonts, zero remote audio/images.

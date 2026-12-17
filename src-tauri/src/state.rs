@@ -156,7 +156,7 @@ mod tests {
             .duration_since(UNIX_EPOCH)
             .unwrap()
             .as_nanos();
-        std::env::temp_dir().join(format!("jungle-ketik-test-{name}-{nanos}.json"))
+        std::env::temp_dir().join(format!("CMJ-TypingGame-test-{name}-{nanos}.json"))
     }
 
     #[test]

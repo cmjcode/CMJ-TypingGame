@@ -2,7 +2,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { HATS } from './i18n';
 import type { HatId, Language, MascotId, PlayerProgress, SaveOutcome } from './types';
 
-const LOCAL_KEY = 'jungle-ketik-progress-v1';
+const LOCAL_KEY = 'CMJ-TypingGame-progress-v1';
 
 export function defaultProgress(): PlayerProgress {
   return {

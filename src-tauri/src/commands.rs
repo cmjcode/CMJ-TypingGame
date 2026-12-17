@@ -13,7 +13,7 @@ impl ProgressStore {
         let dir = app
             .path()
             .app_data_dir()
-            .unwrap_or_else(|_| std::env::temp_dir().join("jungle-ketik"));
+            .unwrap_or_else(|_| std::env::temp_dir().join("CMJ-TypingGame"));
         let path = dir.join("progress.json");
         let progress = load_progress_from_path(&path);
         Self {

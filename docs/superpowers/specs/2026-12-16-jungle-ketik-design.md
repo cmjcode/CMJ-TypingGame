@@ -1,4 +1,4 @@
-# Jungle Ketik — Offline Kids Typing Game Design
+# CMJ-TypingGame — Offline Kids Typing Game Design
 
 **Date:** 2026-12-16  
 **Target Platform:** Offline Native Desktop App (macOS / Windows / Linux via Rust + Tauri v2 + Svelte 5)  

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # ==============================================================================
-# Jungle Ketik — macOS Signed, Notarized & GitHub-Released DMG Build Script
+# CMJ-TypingGame — macOS Signed, Notarized & GitHub-Released DMG Build Script
 # ==============================================================================
 # Usage:
 #   ./scripts/build-dmg.sh [options]

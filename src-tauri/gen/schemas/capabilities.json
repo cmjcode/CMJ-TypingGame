@@ -1,1 +1,1 @@
-{"default":{"identifier":"default","description":"Default capability for Jungle Ketik main window","local":true,"windows":["main"],"permissions":["core:default"]}}
+{"default":{"identifier":"default","description":"Default capability for CMJ-TypingGame main window","local":true,"windows":["main"],"permissions":["core:default"]}}

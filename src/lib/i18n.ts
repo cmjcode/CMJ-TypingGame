@@ -114,7 +114,7 @@ export const UI_TEXT: Record<
   }
 > = {
   en: {
-    appTitle: 'Jungle Ketik',
+    appTitle: 'CMJ-TypingGame',
     appSubtitle: 'Playful Offline Typing Adventure',
     stars: 'Stars',
     closet: 'Friends & Hats',
@@ -149,7 +149,7 @@ export const UI_TEXT: Record<
     spacebar: 'SPACE',
   },
   id: {
-    appTitle: 'Jungle Ketik',
+    appTitle: 'CMJ-TypingGame',
     appSubtitle: 'Petualangan Mengetik Offline Seru',
     stars: 'Bintang',
     closet: 'Teman & Topi',

@@ -1,4 +1,4 @@
-# Jungle Ketik Implementation Plan
+# CMJ-TypingGame Implementation Plan
 
 **Goal:** Build a 100% offline native desktop kids typing game (ages 4–10) with cute animated cartoon mascots, color-coded keyboard & finger guides, 18 bilingual (EN/ID) lessons across 3 age tracks, Fruit Pop arcade mini-game, and local Rust persistence.
 

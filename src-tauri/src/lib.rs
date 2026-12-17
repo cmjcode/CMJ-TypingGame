@@ -19,5 +19,5 @@ pub fn run() {
             reset_progress
         ])
         .run(tauri::generate_context!())
-        .expect("error while running Jungle Ketik");
+        .expect("error while running CMJ-TypingGame");
 }

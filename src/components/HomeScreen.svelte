@@ -41,7 +41,7 @@
 <div class="home-layout">
   <header class="top-bar">
     <div class="brand">
-      <img class="brand-icon" src="/app-icon.png" alt="Jungle Ketik" />
+      <img class="brand-icon" src="/app-icon.png" alt="CMJ-TypingGame" />
       <div>
         <h1>{t.appTitle}</h1>
         <p>{t.appSubtitle}</p>

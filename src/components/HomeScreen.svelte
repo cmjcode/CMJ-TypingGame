@@ -1,15 +1,20 @@
 <script lang="ts">
   import Mascot from './Mascot.svelte';
+  import StoryPicker from './StoryPicker.svelte';
   import { MASCOTS, TRACKS, UI_TEXT } from '../lib/i18n';
   import { getLessonsByTrack } from '../lib/lessons';
   import { computeTotalStars } from '../lib/storage';
-  import type { LessonDef, PlayerProgress, TrackId } from '../lib/types';
+  import type { LessonDef, PlayerProgress, StoryDef, TrackId } from '../lib/types';
 
   interface Props {
     progress: PlayerProgress;
     selectedTrack: TrackId;
     onSelectTrack: (track: TrackId) => void;
     onStartLesson: (lesson: LessonDef) => void;
+    showStories: boolean;
+    onShowStories: () => void;
+    onSelectStoryLevel: (level: TrackId) => void;
+    onStartStory: (story: StoryDef) => void;
     onOpenCloset: () => void;
     onToggleLanguage: () => void;
     onToggleSound: () => void;
@@ -21,6 +26,10 @@
     selectedTrack,
     onSelectTrack,
     onStartLesson,
+    showStories,
+    onShowStories,
+    onSelectStoryLevel,
+    onStartStory,
     onOpenCloset,
     onToggleLanguage,
     onToggleSound,
@@ -89,7 +98,7 @@
         {@const info = TRACKS[tid]}
         <button
           class="track-tab"
-          class:active={selectedTrack === tid}
+          class:active={!showStories && selectedTrack === tid}
           style={`--track-color: ${info.color}`}
           onclick={() => onSelectTrack(tid)}
         >
@@ -101,8 +110,25 @@
           </div>
         </button>
       {/each}
+      <button class="track-tab" class:active={showStories} style="--track-color: #EF476F" onclick={onShowStories}>
+        <svg class="story-icon" viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M24 12 Q14 4 3 8 V39 Q14 35 24 43 Z" fill="#FF8FAB" />
+          <path d="M24 12 Q34 4 45 8 V39 Q34 35 24 43 Z" fill="#EF476F" />
+          <path d="M34 15 L36 20 L41 20.5 L37 24 L38.5 29 L34 26 L29.5 29 L31 24 L27 20.5 L32 20 Z" fill="#FFE066" />
+          <path d="M8 17 Q14 15 19 18 M8 24 Q14 22 19 25" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round" />
+        </svg>
+        <div class="track-copy">
+          <span class="track-age">{t.storyTabAges}</span>
+          <strong>{t.storyTab}</strong>
+          <small>{t.storyTabDesc}</small>
+        </div>
+      </button>
     </div>
   </section>
+
+  {#if showStories}
+    <StoryPicker {progress} level={selectedTrack} onSelectLevel={onSelectStoryLevel} {onStartStory} />
+  {:else}
 
   <main class="lesson-grid">
     {#each lessons as lesson, idx (lesson.id)}
@@ -144,6 +170,7 @@
       </button>
     {/each}
   </main>
+  {/if}
 </div>
 
 <style>
@@ -272,7 +299,7 @@
 
   .track-tabs {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 12px;
   }
 
@@ -281,7 +308,7 @@
     align-items: center;
     gap: 12px;
     text-align: left;
-    padding: 14px 16px;
+    padding: 10px 16px;
     border-radius: 24px;
     background: rgba(255, 255, 255, 0.85);
     border: 3px solid rgba(255, 255, 255, 0.95);
@@ -299,6 +326,12 @@
   .track-emoji {
     font-size: 34px;
     line-height: 1;
+  }
+
+  .story-icon {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
   }
 
   .track-copy {
@@ -451,10 +484,13 @@
     font-weight: 900;
   }
 
-  @media (max-width: 980px) {
+  @media (max-width: 820px) {
     .hero-strip {
       grid-template-columns: 1fr;
     }
+  }
+
+  @media (max-width: 980px) {
     .lesson-grid {
       grid-template-columns: repeat(2, 1fr);
     }

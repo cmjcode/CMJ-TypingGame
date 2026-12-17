@@ -10,6 +10,7 @@
     summary: LessonSummary;
     newlyUnlockedHats: HatId[];
     hasNextLesson: boolean;
+    isStory?: boolean;
     onReplay: () => void;
     onNext: () => void;
     onBackToMap: () => void;
@@ -20,6 +21,7 @@
     summary,
     newlyUnlockedHats,
     hasNextLesson,
+    isStory = false,
     onReplay,
     onNext,
     onBackToMap,
@@ -36,7 +38,7 @@
   <div class="modal-card">
     <Mascot mascot={progress.selected_mascot} hat={progress.equipped_hat} mood="excited" size={142} />
 
-    <h2>{t.lessonComplete}</h2>
+    <h2>{isStory ? t.storyComplete : t.lessonComplete}</h2>
 
     <div class="big-stars" aria-label={`${summary.stars} of 3 stars`}>
       {#each [1, 2, 3] as s}
@@ -74,7 +76,7 @@
       <button class="pill-btn" onclick={onBackToMap}>🗺️ {t.backToMap}</button>
       <button class="pill-btn green" onclick={onReplay}>🔁 {t.playAgain}</button>
       {#if hasNextLesson}
-        <button class="pill-btn primary" onclick={onNext}>🚀 {t.nextLesson}</button>
+        <button class="pill-btn primary" onclick={onNext}>🚀 {isStory ? t.nextStory : t.nextLesson}</button>
       {/if}
     </div>
   </div>

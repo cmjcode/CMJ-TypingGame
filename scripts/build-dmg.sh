@@ -34,6 +34,10 @@ set -euo pipefail
 #        APPLE_API_KEY="/path/to/AuthKey_XXXXXX.p8"
 #        APPLE_API_KEY_ID="XXXXXX"
 #        APPLE_API_ISSUER="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+#
+#   In-app updates (notarized builds only):
+#     TAURI_SIGNING_PRIVATE_KEY_PATH  (default: ~/.tauri/cmj-typinggame-updater.key)
+#     TAURI_SIGNING_PRIVATE_KEY_PASSWORD  (default: empty)
 # ==============================================================================
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -57,7 +61,7 @@ IS_DRAFT=false
 OPEN_FINDER=false
 
 print_help() {
-  sed -n '3,38p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  sed -n '3,42p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
 
 while [[ $# -gt 0 ]]; do
@@ -233,6 +237,20 @@ if [[ "${DO_NOTARIZE}" == true ]]; then
   fi
 fi
 
+# In-app update artifacts are only made from notarized builds, so installed apps
+# can never be replaced by one that Gatekeeper would refuse.
+DO_UPDATER="${DO_NOTARIZE}"
+UPDATER_KEY="${TAURI_SIGNING_PRIVATE_KEY_PATH:-${HOME}/.tauri/cmj-typinggame-updater.key}"
+if [[ "${DO_UPDATER}" == true && ! -f "${UPDATER_KEY}" ]]; then
+  echo "Error: Updater signing key not found: ${UPDATER_KEY}" >&2
+  echo "Restore it from backup or set TAURI_SIGNING_PRIVATE_KEY_PATH in .env." >&2
+  echo "Do not generate a new one: installed apps only accept updates signed with the original key." >&2
+  exit 1
+fi
+if [[ "${DO_UPDATER}" == false && "${DO_PUBLISH}" == true ]]; then
+  echo "Warning: build is not notarized; this release will not be offered as an in-app update." >&2
+fi
+
 if [[ "${DO_PUBLISH}" == true ]]; then
   for cmd in git gh; do
     if ! command -v "${cmd}" >/dev/null 2>&1; then
@@ -351,6 +369,7 @@ echo " Target         : ${RUST_TARGET} (${ARCH_LABEL})"
 echo " Tauri CLI      : ${TAURI_CMD[*]} ($("${TAURI_CMD[@]}" --version))"
 echo " Code Signing   : $(if [[ "${DO_SIGN}" == true ]]; then echo "${APPLE_SIGNING_IDENTITY}"; else echo "disabled"; fi)"
 echo " Notarization   : ${NOTARY_AUTH_MODE}"
+echo " In-app Update  : $(if [[ "${DO_UPDATER}" == true ]]; then echo "enabled"; else echo "disabled"; fi)"
 echo " GitHub Release : $(if [[ "${DO_PUBLISH}" == true ]]; then echo "enabled (${TAG_NAME}$(if [[ "${IS_DRAFT}" == true ]]; then echo ", draft"; fi))"; else echo "disabled"; fi)"
 echo " Output Dir     : ${OUT_DIR}"
 echo "============================================================"
@@ -482,7 +501,46 @@ DMG_SIZE="$(du -sh "${FINAL_DMG}" | awk '{print $1}')"
 DMG_SHA256="$(shasum -a 256 "${FINAL_DMG}" | awk '{print $1}')"
 echo "${DMG_SHA256}  $(basename "${FINAL_DMG}")" > "${FINAL_DMG}.sha256"
 
-# 7. Commit version bump, tag, push, and publish GitHub Release
+# 7. In-app update archive (signed) and latest.json manifest
+RELEASE_ASSETS=("${FINAL_DMG}" "${FINAL_DMG}.sha256")
+if [[ "${DO_UPDATER}" == true ]]; then
+  echo "==> Stapling notarization ticket to .app for the in-app update..."
+  xcrun stapler staple "${APP_PATH}"
+
+  UPDATE_ARCHIVE="${OUT_DIR}/${SAFE_NAME}_${APP_VERSION}_${ARCH_LABEL}.app.tar.gz"
+  UPDATE_MANIFEST="${OUT_DIR}/latest.json"
+
+  echo "==> Packaging and signing in-app update archive..."
+  rm -f "${UPDATE_ARCHIVE}" "${UPDATE_ARCHIVE}.sig"
+  # COPYFILE_DISABLE keeps AppleDouble (._*) files out; they would break the code signature
+  COPYFILE_DISABLE=1 tar -czf "${UPDATE_ARCHIVE}" -C "$(dirname "${APP_PATH}")" "$(basename "${APP_PATH}")"
+  env -u TAURI_SIGNING_PRIVATE_KEY -u TAURI_SIGNING_PRIVATE_KEY_PATH \
+    TAURI_SIGNING_PRIVATE_KEY_PASSWORD="${TAURI_SIGNING_PRIVATE_KEY_PASSWORD:-}" \
+    "${TAURI_CMD[@]}" signer sign --private-key-path "${UPDATER_KEY}" \
+    --app-version "${APP_VERSION}" "${UPDATE_ARCHIVE}" >/dev/null
+
+  MANIFEST_ARGS=(
+    --version "${APP_VERSION}"
+    --arch "${ARCH_LABEL}"
+    --archive "${UPDATE_ARCHIVE}"
+    --out "${UPDATE_MANIFEST}"
+  )
+  if [[ "${DO_PUBLISH}" == true ]]; then
+    REPO_URL="$(gh repo view --json url -q .url)"
+    # Keep the other architecture if this version was already released for it
+    PREV_DIR="${STAGING_DIR}/previous"
+    if gh release download "${TAG_NAME}" --pattern latest.json --dir "${PREV_DIR}" >/dev/null 2>&1; then
+      MANIFEST_ARGS+=(--previous "${PREV_DIR}/latest.json")
+    fi
+  else
+    REPO_URL="https://github.com/cmjcode/CMJ-TypingGame"
+  fi
+  MANIFEST_ARGS+=(--url "${REPO_URL}/releases/download/${TAG_NAME}/$(basename "${UPDATE_ARCHIVE}")")
+  node "${SCRIPT_DIR}/updater-manifest.mjs" "${MANIFEST_ARGS[@]}"
+  RELEASE_ASSETS+=("${UPDATE_ARCHIVE}" "${UPDATE_MANIFEST}") # manifest last: it points at the archive
+fi
+
+# 8. Commit version bump, tag, push, and publish GitHub Release
 RELEASE_URL=""
 if [[ "${DO_PUBLISH}" == true ]]; then
   if [[ "${VERSION_BUMPED}" == true ]]; then
@@ -506,12 +564,12 @@ if [[ "${DO_PUBLISH}" == true ]]; then
 
   if gh release view "${TAG_NAME}" >/dev/null 2>&1; then
     echo "==> Uploading DMG assets to existing GitHub Release ${TAG_NAME}..."
-    gh release upload "${TAG_NAME}" "${FINAL_DMG}" "${FINAL_DMG}.sha256" --clobber
+    gh release upload "${TAG_NAME}" "${RELEASE_ASSETS[@]}" --clobber
   else
     echo "==> Creating GitHub Release ${TAG_NAME} and uploading DMG..."
     GH_RELEASE_ARGS=(
       release create "${TAG_NAME}"
-      "${FINAL_DMG}" "${FINAL_DMG}.sha256"
+      "${RELEASE_ASSETS[@]}"
       --title "${PRODUCT_NAME} ${TAG_NAME}"
       --generate-notes
     )
@@ -537,6 +595,9 @@ echo " SHA256     : ${DMG_SHA256}"
 echo " Checksum   : ${FINAL_DMG}.sha256"
 echo " Signed     : ${DO_SIGN}"
 echo " Notarized  : ${DO_NOTARIZE}"
+if [[ "${DO_UPDATER}" == true ]]; then
+echo " Update     : ${UPDATE_ARCHIVE}"
+fi
 if [[ -n "${RELEASE_URL}" ]]; then
 echo " Release    : ${RELEASE_URL}"
 fi

@@ -111,6 +111,27 @@ export const UI_TEXT: Record<
     fruitPopScore: string;
     fruitPopRoundDone: string;
     spacebar: string;
+    updateAvailable: string;
+    updateNow: string;
+    updateLater: string;
+    updateDownloading: string;
+    updateReady: string;
+    updateRestart: string;
+    updateFailed: string;
+    updateRetry: string;
+    storyTab: string;
+    storyTabAges: string;
+    storyTabDesc: string;
+    storyChapter: string;
+    storyEnd: string;
+    storyGo: string;
+    storyFinish: string;
+    storyComplete: string;
+    nextStory: string;
+    chooseLevel: string;
+    levelLetters: string;
+    levelWords: string;
+    levelSentences: string;
   }
 > = {
   en: {
@@ -147,6 +168,27 @@ export const UI_TEXT: Record<
     fruitPopScore: 'Popped',
     fruitPopRoundDone: 'Juicy Victory!',
     spacebar: 'SPACE',
+    updateAvailable: 'Version {version} is available',
+    updateNow: 'Update',
+    updateLater: 'Later',
+    updateDownloading: 'Downloading update...',
+    updateReady: 'Update installed',
+    updateRestart: 'Restart',
+    updateFailed: 'Update failed. Check the internet connection.',
+    updateRetry: 'Try Again',
+    storyTab: 'Story World',
+    storyTabAges: 'All ages',
+    storyTabDesc: '8 games that move when you type!',
+    storyChapter: 'Part',
+    storyEnd: 'The End',
+    storyGo: 'Let’s go!',
+    storyFinish: 'See my stars',
+    storyComplete: 'Hooray! Story Complete!',
+    nextStory: 'Next Story',
+    chooseLevel: 'I want to type:',
+    levelLetters: 'Letters',
+    levelWords: 'Words',
+    levelSentences: 'Sentences',
   },
   id: {
     appTitle: 'CMJ-TypingGame',
@@ -182,5 +224,26 @@ export const UI_TEXT: Record<
     fruitPopScore: 'Terpecahkan',
     fruitPopRoundDone: 'Kemenangan Segar!',
     spacebar: 'SPASI',
+    updateAvailable: 'Versi {version} tersedia',
+    updateNow: 'Perbarui',
+    updateLater: 'Nanti',
+    updateDownloading: 'Mengunduh pembaruan...',
+    updateReady: 'Pembaruan terpasang',
+    updateRestart: 'Mulai Ulang',
+    updateFailed: 'Pembaruan gagal. Periksa koneksi internet.',
+    updateRetry: 'Coba Lagi',
+    storyTab: 'Dunia Cerita',
+    storyTabAges: 'Semua usia',
+    storyTabDesc: '8 game yang bergerak saat kamu mengetik!',
+    storyChapter: 'Babak',
+    storyEnd: 'Tamat',
+    storyGo: 'Ayo!',
+    storyFinish: 'Lihat bintangku',
+    storyComplete: 'Hore! Cerita Selesai!',
+    nextStory: 'Cerita Berikutnya',
+    chooseLevel: 'Aku mau mengetik:',
+    levelLetters: 'Huruf',
+    levelWords: 'Kata',
+    levelSentences: 'Kalimat',
   },
 };

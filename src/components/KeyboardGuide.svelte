@@ -8,9 +8,11 @@
     wrongKey: string | null;
     pressedKey: string | null;
     language: Language;
+    /** Smaller keys and no hands, to leave room for a story scene. */
+    compact?: boolean;
   }
 
-  let { expectedChar, wrongKey, pressedKey, language }: Props = $props();
+  let { expectedChar, wrongKey, pressedKey, language, compact = false }: Props = $props();
 
   const targetLower = $derived(expectedChar ? expectedChar.toLowerCase() : null);
   const wrongLower = $derived(wrongKey ? wrongKey.toLowerCase() : null);
@@ -28,7 +30,7 @@
   }
 </script>
 
-<div class="keyboard-shell">
+<div class="keyboard-shell" class:compact>
   <div class="finger-banner">
     {#if activeFinger}
       <span class="dot" style={`background:${FINGER_COLORS[activeFinger]}`}></span>
@@ -63,6 +65,7 @@
     {/each}
   </div>
 
+  {#if !compact}
   <!-- Animated Cartoon Left & Right Hands -->
   <div class="hands-row" aria-hidden="true">
     <!-- Left Hand -->
@@ -197,6 +200,7 @@
       />
     </svg>
   </div>
+  {/if}
 </div>
 
 <style>
@@ -323,5 +327,28 @@
 
   .finger-active {
     filter: drop-shadow(0 0 6px rgba(255, 202, 58, 0.9));
+  }
+
+  .compact {
+    padding: 8px 16px 12px;
+    flex-shrink: 0;
+  }
+
+  .compact .keys-board,
+  .compact .key-row {
+    gap: 5px;
+  }
+
+  .compact .key-cap {
+    width: 48px;
+    height: 36px;
+    border-radius: 11px;
+    font-size: 17px;
+  }
+
+  .compact .key-cap.space {
+    width: 270px;
+    height: 32px;
+    font-size: 13px;
   }
 </style>

@@ -4,16 +4,21 @@
   import HomeScreen from './components/HomeScreen.svelte';
   import LessonScreen from './components/LessonScreen.svelte';
   import FruitPopScreen from './components/FruitPopScreen.svelte';
+  import StoryScreen from './components/StoryScreen.svelte';
   import CelebrationModal from './components/CelebrationModal.svelte';
   import ClosetModal from './components/ClosetModal.svelte';
+  import UpdateBanner from './components/UpdateBanner.svelte';
   import { getNextLesson } from './lib/lessons';
+  import { getNextStory } from './lib/stories';
   import { defaultProgress, loadProgress, saveLessonResult, updateSettings } from './lib/storage';
   import type { LessonSummary } from './lib/engine';
-  import type { HatId, LessonDef, MascotId, PlayerProgress, TrackId } from './lib/types';
+  import type { HatId, LessonDef, MascotId, PlayerProgress, StoryDef, TrackId } from './lib/types';
 
   let progress = $state<PlayerProgress>(defaultProgress());
   let selectedTrack = $state<TrackId>('cubs');
   let activeLesson = $state<LessonDef | null>(null);
+  let activeStory = $state<StoryDef | null>(null);
+  let showStories = $state(false);
   let lessonKey = $state(0);
   let showCloset = $state(false);
   let celebration = $state<{
@@ -51,11 +56,24 @@
     lessonKey++;
   }
 
+  function handleStartStory(story: StoryDef) {
+    celebration = null;
+    activeStory = story;
+    lessonKey++;
+  }
+
+  function backToMap() {
+    celebration = null;
+    activeLesson = null;
+    activeStory = null;
+  }
+
   async function handleLessonComplete(summary: LessonSummary) {
-    if (!activeLesson) return;
+    const id = activeStory?.id ?? activeLesson?.id;
+    if (!id) return;
     try {
       const outcome = await saveLessonResult(
-        activeLesson.id,
+        id,
         summary.stars,
         summary.accuracy,
         summary.wpm
@@ -76,6 +94,12 @@
   }
 
   function handleNextLesson() {
+    if (activeStory) {
+      const nextStory = getNextStory(activeStory.id);
+      if (nextStory) handleStartStory(nextStory);
+      else backToMap();
+      return;
+    }
     if (!activeLesson) return;
     const next = getNextLesson(activeLesson.id);
     if (next) {
@@ -87,16 +111,33 @@
     }
   }
 
-  const hasNextLesson = $derived(activeLesson ? getNextLesson(activeLesson.id) !== null : false);
+  const hasNextLesson = $derived(activeStory ? getNextStory(activeStory.id) !== null : activeLesson ? getNextLesson(activeLesson.id) !== null : false);
 </script>
 
 <JungleBackdrop />
 
-{#if activeLesson === null}
+{#if activeStory}
+  {#key lessonKey}
+    <StoryScreen
+      story={activeStory}
+      level={selectedTrack}
+      {progress}
+      onBack={backToMap}
+      onComplete={handleLessonComplete}
+    />
+  {/key}
+{:else if activeLesson === null}
   <HomeScreen
     {progress}
     {selectedTrack}
-    onSelectTrack={(track) => (selectedTrack = track)}
+    {showStories}
+    onSelectTrack={(track) => {
+      selectedTrack = track;
+      showStories = false;
+    }}
+    onShowStories={() => (showStories = true)}
+    onSelectStoryLevel={(level) => (selectedTrack = level)}
+    onStartStory={handleStartStory}
     onStartLesson={handleStartLesson}
     onOpenCloset={() => (showCloset = true)}
     onToggleLanguage={() =>
@@ -109,10 +150,7 @@
     <FruitPopScreen
       lesson={activeLesson}
       {progress}
-      onBack={() => {
-        celebration = null;
-        activeLesson = null;
-      }}
+      onBack={backToMap}
       onComplete={handleLessonComplete}
     />
   {/key}
@@ -121,10 +159,7 @@
     <LessonScreen
       lesson={activeLesson}
       {progress}
-      onBack={() => {
-        celebration = null;
-        activeLesson = null;
-      }}
+      onBack={backToMap}
       onComplete={handleLessonComplete}
     />
   {/key}
@@ -136,12 +171,10 @@
     summary={celebration.summary}
     newlyUnlockedHats={celebration.newlyUnlockedHats}
     {hasNextLesson}
+    isStory={activeStory !== null}
     onReplay={handleReplay}
     onNext={handleNextLesson}
-    onBackToMap={() => {
-      celebration = null;
-      activeLesson = null;
-    }}
+    onBackToMap={backToMap}
   />
 {/if}
 
@@ -153,3 +186,5 @@
     onClose={() => (showCloset = false)}
   />
 {/if}
+
+<UpdateBanner language={progress.language} visible={activeLesson === null && activeStory === null && !showCloset} />

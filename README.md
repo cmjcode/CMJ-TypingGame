@@ -1,6 +1,6 @@
 # CMJ-TypingGame (Jungle Ketik)
 
-**CMJ-TypingGame** adalah game edukasi mengetik desktop **100% offline** bergaya kartun yang dirancang khusus untuk anak-anak usia **4–10 tahun**. Aplikasi ini membantu anak mengenal letak tombol keyboard, melatih posisi jari yang benar, meningkatkan akurasi serta kecepatan mengetik melalui pelajaran bertahap, panduan visual berwarna, efek suara musikal, dan mini-game arcade.
+**CMJ-TypingGame** adalah game edukasi mengetik desktop bergaya kartun yang **bisa dimainkan sepenuhnya offline** dan dirancang khusus untuk anak-anak usia **4–10 tahun**. Aplikasi ini membantu anak mengenal letak tombol keyboard, melatih posisi jari yang benar, meningkatkan akurasi serta kecepatan mengetik melalui pelajaran bertahap, panduan visual berwarna, efek suara musikal, dan mini-game arcade.
 
 ---
 
@@ -17,6 +17,22 @@ Kurikulum dibagi menjadi 3 tingkat kesulitan yang menyesuaikan usia dan kemampua
 
 ### 2. Mini-Game *Fruit Pop Arcade!*
 Pada pelajaran terakhir jalur *Speedy Cheetahs* (`spd-6`), anak bermain mode arcade dengan memecahkan **10 buah terbang** di layar dengan cara mengetik kata yang tertera pada setiap buah sebelum buah hilang.
+
+### 2b. Dunia Cerita (8 Game Bercerita)
+Tab **Dunia Cerita** berisi game yang dunianya digerakkan oleh ketikan: mengetik membuat tokoh bergerak, berhenti mengetik membuat tokoh diam. Setiap cerita punya pembuka, 3 babak, dan akhir bahagia, tanpa kondisi kalah.
+
+| Cerita | Saat mengetik |
+| :--- | :--- |
+| **Balap Mobil** | Mobil melaju dan menyalip lawan |
+| **Sungai Buah** | Jaring menangkap buah yang hanyut di sungai |
+| **Roket ke Bulan** | Roket naik menembus awan sampai ke bulan |
+| **Kereta Hewan** | Kereta berjalan menjemput teman di stasiun |
+| **Selam Harta Karun** | Penyelam turun menuju peti harta |
+| **Kebun Ajaib** | Benih disiram, tumbuh, dan berbunga |
+| **Pemadam Kebakaran** | Air menyemprot dan api mengecil |
+| **Dino Pulang** | Dino melompati batu menuju ibunya |
+
+Anak memilih mengetik **huruf** (kata sangat pendek, dieja per huruf), **kata**, atau **kalimat**. Isi cerita ada di `src/lib/stories.ts`, gambar tiap adegan di `src/components/scenes/`.
 
 ### 3. Panduan Keyboard & Warna Jari Interaktif
 Selama latihan huruf, kata, maupun kalimat, layar menampilkan keyboard visual (`KeyboardGuide`) yang:
@@ -57,6 +73,11 @@ Bahasa antarmuka, judul pelajaran, kata/kalimat latihan, serta pengucapan suara 
 - Pada aplikasi desktop **Tauri**, progres pemain (bintang, akurasi/WPM terbaik, maskot, topi yang terbuka, dan pengaturan) disimpan secara atomik ke file `progress.json` di direktori *app-data* sistem operasi.
 - Pada mode browser (pengembangan web), progres disimpan secara otomatis ke `localStorage`.
 
+### 9. Pembaruan Otomatis dari GitHub
+- Saat dibuka, aplikasi desktop mengecek versi terbaru di [GitHub Releases](https://github.com/cmjcode/CMJ-TypingGame/releases). Ini satu-satunya koneksi internet yang dipakai; tanpa internet, pengecekan dilewati dan game tetap berjalan.
+- Jika ada versi baru, pemberitahuan **Perbarui / Nanti** muncul di layar utama, tidak pernah di tengah pelajaran. Setelah diunduh, tanda tangan pembaruan diperiksa, lalu aplikasi dipasang dan dibuka ulang. Progres anak tidak berubah.
+- Versi 1.0.2 ke bawah belum memiliki fitur ini, jadi versi berikutnya perlu dipasang manual sekali dari DMG.
+
 ---
 
 ## Teknologi yang Digunakan
@@ -83,6 +104,7 @@ GAME-KETIK/
 │   │   ├── ClosetModal.svelte       # Modal pemilihan maskot dan topi
 │   │   ├── CelebrationModal.svelte  # Ringkasan bintang, akurasi, WPM & hadiah topi baru
 │   │   ├── ConfettiBurst.svelte     # Efek konfeti perayaan
+│   │   ├── UpdateBanner.svelte      # Pemberitahuan & pemasangan versi baru
 │   │   └── JungleBackdrop.svelte    # Latar belakang tema hutan kartun
 │   └── lib/
 │       ├── lessons.ts               # Definisi 18 pelajaran & kartu huruf A–Z (EN/ID)
@@ -91,6 +113,7 @@ GAME-KETIK/
 │       ├── audio.ts                 # Synthesizer Web Audio API & Speech Synthesis
 │       ├── i18n.ts                  # Teks antarmuka bilingual, daftar maskot, topi & jalur
 │       ├── storage.ts               # Wrapper penyimpanan Tauri commands & fallback localStorage
+│       ├── updater.ts               # Pengecekan versi baru di GitHub Releases
 │       └── types.ts                 # Definisi tipe TypeScript
 ├── src-tauri/
 │   ├── src/
@@ -99,7 +122,8 @@ GAME-KETIK/
 │   │   └── lib.rs / main.rs         # Inisialisasi aplikasi Tauri
 │   └── tauri.conf.json              # Konfigurasi jendela, bundle & keamanan Tauri
 ├── scripts/
-│   └── build-dmg.sh                 # Skrip build, signing, notarization & rilis DMG macOS
+│   ├── build-dmg.sh                 # Skrip build, signing, notarization & rilis DMG macOS
+│   └── updater-manifest.mjs         # Pembuat latest.json untuk pembaruan otomatis
 └── package.json
 ```
 
@@ -149,3 +173,10 @@ Untuk opsi lengkap skrip build (seperti `--bump`, `--arch`, `--no-notarize`, `--
 bash scripts/build-dmg.sh --help
 ```
 Jika menggunakan code signing dan notarization Apple, salin `.env.example` menjadi `.env` dan isi kredensial Apple Developer Anda (jangan commit `.env` ke repositori).
+
+### Rilis & Pembaruan Otomatis
+`npm run build:dmg` juga mengunggah `*.app.tar.gz` dan `latest.json` ke GitHub Release. Aplikasi yang sudah terpasang membaca `latest.json` dari rilis terbaru.
+
+- **Kunci updater** dibaca dari `~/.tauri/cmj-typinggame-updater.key` (atau `TAURI_SIGNING_PRIVATE_KEY_PATH` di `.env`). **Cadangkan file ini dan jangan commit.** Jika hilang, aplikasi yang sudah terpasang tidak bisa lagi menerima pembaruan.
+- Rilis dengan `--no-notarize` atau `--no-sign` tidak ditawarkan sebagai pembaruan. Rilis `--draft` baru ditawarkan setelah dipublikasikan.
+- Mac Intel hanya menerima pembaruan dari rilis `universal` atau `x64`.

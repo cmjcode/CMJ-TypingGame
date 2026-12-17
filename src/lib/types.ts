@@ -74,3 +74,21 @@ export interface MascotDef {
   tagline: Record<Language, string>;
   accent: string;
 }
+
+export type StorySceneId = 'race' | 'river' | 'rocket' | 'train' | 'diver' | 'garden' | 'fire' | 'dino';
+
+export interface StoryChapter {
+  text: Record<Language, string>;
+  prompts: Record<TrackId, Record<Language, string[]>>;
+}
+
+export interface StoryDef {
+  id: string;
+  scene: StorySceneId;
+  color: string;
+  title: Record<Language, string>;
+  subtitle: Record<Language, string>;
+  intro: Record<Language, string>;
+  chapters: StoryChapter[];
+  ending: Record<Language, string>;
+}

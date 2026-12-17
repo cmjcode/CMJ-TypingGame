@@ -1,7 +1,7 @@
 {
   "name": "jungle-ketik",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,7 +11,9 @@
     "test": "vitest run",
     "tauri": "cargo tauri",
     "build:dmg": "bash scripts/build-dmg.sh",
-    "build:dmg:unsigned": "bash scripts/build-dmg.sh --no-sign",
+    "build:dmg:minor": "bash scripts/build-dmg.sh --bump minor",
+    "build:dmg:major": "bash scripts/build-dmg.sh --bump major",
+    "build:dmg:unsigned": "bash scripts/build-dmg.sh --no-sign --no-bump --no-publish",
     "build:dmg:universal": "bash scripts/build-dmg.sh --arch universal"
   },
   "dependencies": {

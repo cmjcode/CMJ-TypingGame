@@ -1,6 +1,6 @@
 [package]
 name = "jungle-ketik"
-version = "1.0.0"
+version = "1.0.1"
 description = "Offline cartoon typing adventure for kids ages 4 to 10"
 authors = ["Jungle Ketik"]
 edition = "2021"
